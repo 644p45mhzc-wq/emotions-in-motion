@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fffcf5">
+  <title>情绪放映中 · Emotions in Motion</title>
+  <meta name="description" content="看一场关于九种情绪的短片，写下此刻的心情，把每一颗彩色记忆球收进自己的罐子。">
+  <link rel="icon" href="assets/clapper.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/hand.woff" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="style.css?v=2">
+  <script src="app.js?v=2" defer></script>
+</head>
+<body data-view="film">
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <symbol id="i-film" viewBox="0 0 28 28"><path d="M3 6Q13 5 25 6L25 22Q15 23 3 22Z M7 6L7 22M21 6V22M3 11H7M3 17H7M21 11H25M21 17H25"/><path d="M12 10L17.5 14 12 18Z" fill="currentColor" stroke-width="1"/></symbol>
+      <symbol id="i-pen" viewBox="0 0 28 28"><path d="M4 24L6 17 20 3Q22 1 26 7L12 22Z M6 17Q10 17 12 22M17 6L23 11M5 21L7 23M16 24Q21 23 25 24"/></symbol>
+      <symbol id="i-jar" viewBox="0 0 28 28"><path d="M6 4Q13 3 22 4L22 7Q14 8 6 7Z M8 8V10Q4 11 4.5 15L5 22Q5 25 9 25L20 25Q24 25 23 20V14Q23 11 20 10V7"/><path d="M14 21C4 15 12 12 14 16C18 11 22 16 14 21Z" stroke-width="1.65"/></symbol>
+      <symbol id="i-arrow" viewBox="0 0 28 28"><path d="M3 15Q10 14 25 14M17 7Q20 10 25 14L17 21"/></symbol>
+      <symbol id="i-close" viewBox="0 0 28 28"><path d="M6 6L22 22M22 6Q16 13 6 22"/></symbol>
+      <symbol id="i-date" viewBox="0 0 28 28"><path d="M4 6Q15 5 24 6V23Q14 24 4 23Z M9 3L9 8M19 3L19 8M4 12L24 11M10 17H11M16 17H17"/></symbol>
+      <symbol id="i-play" viewBox="0 0 28 28"><path d="M6 4Q6 2 9 3Q18 7 24 12Q26 14 24 16Q17 21 8 25Q6 25 6 23Z" fill="currentColor" stroke-width="1.2"/></symbol>
+      <symbol id="i-pause" viewBox="0 0 28 28"><path d="M9 5L9 23M19 5L19 23" stroke-width="4.9"/></symbol>
+      <symbol id="i-sound" viewBox="0 0 28 28"><path d="M3 10H8L15 4V24L8 18H3Z M19 10Q23 14 19 18 M22 6Q30 14 22 22"/></symbol>
+      <symbol id="i-muted" viewBox="0 0 28 28"><path d="M3 10H8L15 4V24L8 18H3Z M20 11L26 17 M20 17L26 11"/></symbol>
+      <symbol id="i-expand" viewBox="0 0 28 28"><path d="M4 11V5L11 5M17 5H24V11M24 17V23H18M10 23H4V17"/></symbol>
+      <symbol id="i-collapse" viewBox="0 0 28 28"><path d="M10 4V10H4M18 4V10H24M4 18H10V24M24 18H18V24"/></symbol>
+      <symbol id="i-backup" viewBox="0 0 28 28"><path d="M3 10Q13 9 25 10V5Q14 4 3 5Z M5 10L6 23Q15 24 22 23L23 10M11 15H17"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 28 28"><path d="M4 14L24 13M14 4V24"/></symbol>
+      <symbol id="i-heart" viewBox="0 0 34 32"><path d="M17 28C11 24 0 14 4 7Q10 0 17 10C23 0 34 5 30 13Q28 19 17 28Z" fill="#ff9289"/></symbol>
+      <symbol id="i-star" viewBox="0 0 38 38"><path d="M18 3Q20 2 23 13L35 14 26 22 29 34 18 28 8 34 10 22 2 14 14 13Z" fill="#ffdb5c"/></symbol>
+      <symbol id="i-spark" viewBox="0 0 40 44"><path d="M15 5Q14 21 3 24Q14 24 15 39Q16 25 26 23Q16 22 15 5Z" fill="#ffdf6c"/><path d="M32 3L32 15M27 9L37 9"/></symbol>
+      <symbol id="i-line" viewBox="0 0 60 25"><path d="M4 17Q12 1 20 13T36 13T54 11" stroke="currentColor" stroke-width="3"/></symbol>
+      <symbol id="i-cheer" viewBox="0 0 48 46"><path d="M9 29L3 12M20 22L24 3M29 30L43 17" stroke-width="3.6"/></symbol>
+    </defs>
+  </svg>
+  <header>
+    <a class="brand" href="#film" aria-label="情绪放映中，返回放映室">
+      <img src="assets/clapper.svg" alt="" width="58" height="54">
+      <span>情绪放映中</span>
+    </a>
+    <nav aria-label="主导航">
+      <a href="#film"><svg class="icon"><use href="#i-film"/></svg>放映室</a>
+      <a href="#write"><svg class="icon"><use href="#i-pen"/></svg>写日记</a>
+      <a href="#jar"><svg class="icon"><use href="#i-jar"/></svg>记忆罐</a>
+    </nav>
+  </header>
+  <main>
+    <section id="film" class="stage" aria-labelledby="movie-title">
+      <div class="cast" id="cast" role="group" aria-label="按情绪放映" aria-describedby="chapter-tip"></div>
+      <p id="chapter-tip">点击情绪小球，直接观看对应片段。</p>
+      <div class="main-copy">
+        <h1 id="movie-title"><img src="assets/title.png" alt="情绪放映中"><span lang="en">Emotions in Motion</span></h1>
+        <p class="quote">珍贵的记忆球，可以是<span class="highlight">任何颜色</span>。</p>
+        <button type="button" class="primary play" id="start-film"><svg class="icon"><use href="#i-play"/></svg>开始放映<span class="duration">10:57</span></button>
+        <a href="#write" class="shortcut">直接写日记<svg class="icon"><use href="#i-arrow"/></svg></a>
+      </div>
+    </section>
+
+    <section id="write" class="inner" aria-labelledby="entry-heading" hidden>
+      <form id="editor">
+        <h1 id="entry-heading">此刻，你是什么心情？</h1>
+        <div id="choices" role="group" aria-label="选择一种心情"></div>
+        <div id="custom" hidden>
+          <label>叫它<input id="custom-label" type="text" maxlength="12" placeholder="比如，平静" autocomplete="off"></label>
+          <label class="color-label"><span class="swatch"><input id="custom-color" type="color" value="#efca98" aria-label="其他情绪的颜色"></span>换个颜色</label>
+        </div>
+        <div class="paper">
+          <div class="paper-head">
+            <label class="day-control">
+              <svg class="icon"><use href="#i-date"/></svg>
+              <span id="date-text"></span>
+              <span id="short-day"></span>
+              <input id="day" aria-label="日记日期" type="date" required>
+            </label>
+            <span id="mood-label"></span>
+          </div>
+          <textarea id="words" aria-label="日记正文" placeholder="今天发生了什么？写一句也好……" maxlength="5000"></textarea>
+          <output id="word-count" for="words">0 / 5000</output>
+        </div>
+        <div class="actions">
+          <button id="cancel-edit" class="link" type="button" hidden>取消修改</button>
+          <button class="primary" type="submit"><svg class="icon"><use href="#i-jar"/></svg><span id="save-text">放进记忆罐</span></button>
+        </div>
+        <small class="privacy">日记只保存在当前浏览器里，可在记忆罐备份。</small>
+      </form>
+    </section>
+
+    <section id="jar" class="inner" hidden aria-labelledby="jar-title">
+      <div class="jar-title">
+        <h1 id="jar-title">我的记忆罐</h1>
+        <button id="backup" class="link"><svg class="icon"><use href="#i-backup"/></svg>备份</button>
+      </div>
+      <p id="jar-count" aria-live="polite"></p>
+      <div class="jar-scene">
+        <svg class="glass" viewBox="0 0 440 464" fill="none" stroke="#342f2b" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+          <ellipse cx="222" cy="443" rx="197" ry="14" stroke="none" fill="#6b5134" opacity=".1"/>
+          <path d="M88 57L88 78Q89 87 73 93C31 108 24 128 24 163L27 384Q26 440 83 441Q221 447 358 440Q412 439 413 387L416 158Q417 109 362 93Q352 89 352 81L351 56Z" fill="#e2f3f3"/>
+          <path d="M96 85Q111 102 72 116Q40 127 40 169L45 380Q46 418 76 421Q207 428 362 420Q397 417 397 379L400 165Q399 120 367 113Q335 103 341 86Z" fill="#fafffb" stroke="none"/>
+          <path d="M71 51Q220 44 366 49Q378 50 376 63Q375 75 365 75Q220 71 75 77Q60 77 61 64Q60 52 71 51Z" fill="#cbe6e8"/>
+          <g id="cork">
+          <path d="M79 50Q213 46 361 49L367 19Q366 9 354 10Q215 6 85 12Q70 13 73 26Z" fill="#edbf85"/>
+          <path d="M95 20L98 34M155 40L154 31M186 16L187 24M293 40L295 28M341 22L339 34M260 18V26M126 22L127 26M221 32V37" stroke="#bf8751" stroke-width="3"/>
+          </g>
+          <path d="M78 61Q138 58 211 59M230 59L249 59M48 146Q50 132 66 123M46 169L46 191M393 330L393 375" stroke="white" stroke-width="9"/>
+          <path d="M44 100Q21 114 19 131M422 382Q424 407 411 426" stroke-width="2.4"/>
+        </svg>
+        <div id="balls"></div>
+        <a id="empty" href="#write">
+          <svg class="icon"><use href="#i-plus"/></svg>
+          放进第一颗记忆球
+        </a>
+        <svg class="icon charm" aria-hidden="true"><use href="#i-star"/></svg>
+        <svg class="icon gleam" aria-hidden="true"><use href="#i-spark"/></svg>
+      </div>
+      <div id="pages" hidden>
+        <button id="previous" class="round" aria-label="上一罐"><svg class="icon flip"><use href="#i-arrow"/></svg></button>
+        <span id="page-label"></span>
+        <button id="next" class="round" aria-label="下一罐"><svg class="icon"><use href="#i-arrow"/></svg></button>
+      </div>
+      <a href="#write" class="primary"><svg class="icon"><use href="#i-pen"/></svg>写一篇日记</a>
+    </section>
+  </main>
+
+  <dialog id="cinema" aria-label="放映电影">
+    <div class="cinema-tools">
+      <button id="leave-film" class="link"><svg class="icon flip"><use href="#i-arrow"/></svg>返回</button>
+      <button id="skip-film" class="link">去写日记<svg class="icon"><use href="#i-arrow"/></svg></button>
+    </div>
+    <div id="screen">
+      <video id="player" preload="none" playsinline src="assets/film.mp4?v=paper2" aria-label="情绪放映中，贺心嘉作品，内嵌中文字幕"></video>
+      <div id="controls">
+        <button id="toggle-play" class="round" aria-label="暂停"><svg class="icon"><use href="#i-pause"/></svg></button>
+        <span id="elapsed">00:00</span>
+        <input id="seek" type="range" min="0" max="657" step="0.1" value="0" aria-label="影片进度">
+        <span id="total">10:57</span>
+        <button id="sound" class="round" aria-label="静音"><svg class="icon"><use href="#i-sound"/></svg></button>
+        <button id="expand" class="round" aria-label="全屏"><svg class="icon"><use href="#i-expand"/></svg></button>
+      </div>
+    </div>
+    <div class="film-error" hidden>影片暂时无法播放。<button class="link" id="retry">重新加载</button></div>
+  </dialog>
+  <dialog id="ending" aria-label="放映结束">
+    <div class="ending-inner">
+      <div id="end-faces" aria-hidden="true"></div>
+      <h1>现在，轮到你啦。</h1>
+      <p>今天的记忆球，会是什么颜色呢？</p>
+      <button id="to-write" class="primary"><svg class="icon"><use href="#i-pen"/></svg>写下我的心情</button>
+      <button id="replay" class="link">再看一遍</button>
+    </div>
+    <button class="round close" aria-label="回到放映室"><svg class="icon"><use href="#i-close"/></svg></button>
+  </dialog>
+  <dialog id="memory" class="sheet" aria-labelledby="read-title">
+    <div class="sheet-inner">
+      <button class="round close" aria-label="合上日记"><svg class="icon"><use href="#i-close"/></svg></button>
+      <div id="read-face"></div>
+      <h2 id="read-title"></h2>
+      <p id="read-date"></p>
+      <div id="read-words" tabindex="0"></div>
+      <div class="read-actions">
+        <button id="ask-delete" class="link">删除</button>
+        <button id="edit" class="link"><svg class="icon"><use href="#i-pen"/></svg>修改日记</button>
+      </div>
+      <div id="confirm" hidden>
+        <p>要删除这颗记忆球和里面的日记吗？</p>
+        <button id="keep" class="link">保留</button>
+        <button id="remove" class="link">确认删除</button>
+      </div>
+    </div>
+  </dialog>
+  <dialog id="backups" class="sheet" aria-labelledby="backup-title">
+    <div class="sheet-inner">
+      <button class="round close" aria-label="关闭备份"><svg class="icon"><use href="#i-close"/></svg></button>
+      <h2 id="backup-title">备份我的记忆罐</h2>
+      <p>日记只在当前浏览器里。清理网站数据或换设备前，可以先下载一份备份。</p>
+      <p>备份包含日记原文，请自己保管。导入时会保留已有的日记，跳过重复记录。</p>
+      <button id="download" class="primary">下载备份</button>
+      <button id="upload" class="link">导入备份</button>
+      <input type="file" id="file" accept=".json,application/json" hidden>
+      <div id="import-info" role="status"></div>
+    </div>
+  </dialog>
+  <div id="message" role="status" aria-live="polite" hidden></div>
+  <noscript>请打开浏览器的 JavaScript 功能，或<a href="assets/film.mp4?v=paper2">直接播放影片</a>。</noscript>
+</body>
+</html>

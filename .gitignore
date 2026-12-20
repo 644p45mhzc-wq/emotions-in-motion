@@ -1,0 +1,7 @@
+.DS_Store
+._*
+.env*
+*.log
+*.zip
+我的记忆罐-*.json
+node_modules/
