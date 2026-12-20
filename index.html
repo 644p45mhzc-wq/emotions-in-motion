@@ -9,7 +9,7 @@
   <link rel="icon" href="assets/clapper.svg" type="image/svg+xml">
   <link rel="preload" href="assets/hand.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/title.webp" as="image" type="image/webp" fetchpriority="high">
-  <script src="app.js?v=2" defer fetchpriority="high"></script>
+  <script src="app.js?v=3" defer fetchpriority="high"></script>
   <!-- Use the same breakpoint as the .face background so only one sheet downloads. -->
   <link rel="preload" href="assets/feelings-small.webp" as="image" type="image/webp" media="(max-width:760px)">
   <link rel="preload" href="assets/feelings.webp" as="image" type="image/webp" media="not all and (max-width:760px)">
@@ -248,12 +248,17 @@ dialog[open] { animation:appear .22s ease-out; }
 #cinema { background:#080808; color:var(--paper); --tools: max(56px, calc(env(safe-area-inset-top) + 44px)); --bar:max(58px,calc(env(safe-area-inset-bottom) + 44px)); }
 #cinema[open],#ending[open] { display:grid; place-items:center; }
 #cinema::backdrop { background:black; }
-.cinema-tools { position:absolute; z-index:2; left:0; right:0; top:0; padding:max(8px,env(safe-area-inset-top)) 4vw 10px; justify-content:space-between; }
+.cinema-tools { position:absolute; z-index:2; left:0; right:0; top:0; padding:max(8px,env(safe-area-inset-top)) 4vw 10px; display:grid; grid-template-columns:1fr auto 1fr; }
 .cinema-tools button { font-size:18px; }
+#leave-film { justify-self:start; }
+#skip-film { justify-self:end; }
+#direct-film { font-size:16px; color:var(--yellow); }
 #screen { width:100%; height:100%; padding-top:var(--tools); position:absolute; inset:0; background:#080808; }
 #screen:fullscreen, #cinema.wide #screen { --tools:0px; }
 #cinema.wide .cinema-tools { display:none; }
 #player { display:block; width:100%; height:calc(100% - var(--bar)); object-fit:contain; outline:none; cursor:pointer; }
+#player[controls] { height:100%; cursor:auto; }
+#player[controls] + #controls { display:none; }
 #controls {
   display:flex; justify-content:center; align-items:center; height:var(--bar); width:min(100%,1520px);
   padding:0 3vw env(safe-area-inset-bottom); gap:clamp(6px,1.2vw,20px); margin:auto;
@@ -271,7 +276,16 @@ dialog[open] { animation:appear .22s ease-out; }
   #controls .round { width:36px; }
   #controls span { font-size:14px; }
 }
-.film-error .link { color:var(--yellow); margin:14px auto; }
+#film-status {
+  position:absolute; top:calc(var(--tools) + 8%); left:50%; transform:translateX(-50%);
+  width:max-content; max-width:92%; padding:9px 16px; border-radius:16px; background:#181818eb;
+  text-align:center; font-size:17px; pointer-events:none;
+}
+#retry { margin:auto; color:var(--yellow); pointer-events:auto; }
+@media (max-width:360px), (max-height:550px) {
+  .cinema-tools .link, #direct-film { font-size:14px; }
+  #film-status { font-size:15px; }
+}
 #ending { background:var(--paper); text-align:center; }
 #ending .close { top:4vh; right:4vw; }
 .ending-inner { padding:2em 0; }
@@ -418,8 +432,8 @@ dialog[open] { animation:appear .22s ease-out; }
 @media (max-height:550px) and (orientation:landscape) {
   #cinema { --tools:30px; --bar:max(37px,calc(env(safe-area-inset-bottom) + 32px)); }
   #controls .round { height:34px; }
-  .cinema-tools { padding:0 18px; }
-  .cinema-tools button { font-size:14px; min-height:30px; text-shadow:0 1px 4px black; }
+  .cinema-tools { padding:0 max(18px,env(safe-area-inset-right)) 0 max(18px,env(safe-area-inset-left)); }
+  .cinema-tools .link { min-height:30px; text-shadow:0 1px 4px black; }
   #end-faces { margin-bottom:12px; }
   .ending-inner { padding:16px 0; }
   .ending-inner p { margin:3px 0 16px; }
@@ -590,13 +604,14 @@ dialog[open] { animation:appear .22s ease-out; }
     </section>
   </main>
 
-  <dialog id="cinema" aria-label="放映电影">
+  <dialog id="cinema" aria-label="放映电影" autofocus>
     <div class="cinema-tools">
       <button id="leave-film" class="link"><svg class="icon flip"><use href="#i-arrow"/></svg>返回</button>
+      <a id="direct-film" class="link" href="assets/film.mp4?v=paper2">直接打开视频</a>
       <button id="skip-film" class="link">去写日记<svg class="icon"><use href="#i-arrow"/></svg></button>
     </div>
     <div id="screen">
-      <video id="player" preload="none" playsinline src="assets/film.mp4?v=paper2" aria-label="情绪放映中，贺心嘉作品，内嵌中文字幕"></video>
+      <video id="player" preload="none" playsinline webkit-playsinline src="assets/film.mp4?v=paper2" aria-label="情绪放映中，贺心嘉作品，内嵌中文字幕"></video>
       <div id="controls">
         <button id="toggle-play" class="round" aria-label="暂停"><svg class="icon"><use href="#i-pause"/></svg></button>
         <span id="elapsed">00:00</span>
@@ -605,8 +620,11 @@ dialog[open] { animation:appear .22s ease-out; }
         <button id="sound" class="round" aria-label="静音"><svg class="icon"><use href="#i-sound"/></svg></button>
         <button id="expand" class="round" aria-label="全屏"><svg class="icon"><use href="#i-expand"/></svg></button>
       </div>
+      <div id="film-status" hidden>
+        <p id="film-message" role="status"></p>
+        <button id="retry" class="link" hidden>重新加载</button>
+      </div>
     </div>
-    <div class="film-error" hidden>影片暂时无法播放。<button class="link" id="retry">重新加载</button></div>
   </dialog>
   <dialog id="ending" aria-label="放映结束">
     <div class="ending-inner">

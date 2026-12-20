@@ -87,26 +87,59 @@ moods.slice(0,other).forEach(({start}, i) => {
 const movie = $('#player');
 const cinema = $('#cinema');
 const ending = $('#ending');
-let chapter = 0;
-async function playFilm(time = 0) {
-  chapter = time;
-  if (ending.open) ending.close();
-  if (!cinema.open) cinema.showModal();
-  $('.film-error').hidden = true;
-  $('#screen').hidden = false;
-  showPosition(time);
-  movie.currentTime = time;
-  refreshControls();
-  $('#toggle-play').focus({preventScroll:true});
-  try {
-    await movie.play();
-  } catch (err) {
-    if (cinema.open && err.name !== 'AbortError' && err.name !== 'NotAllowedError') showError();
-  }
+const filmStatus = $('#film-status');
+const retry = $('#retry');
+// Use the system playback controls in Safari and embedded iOS browsers.
+movie.controls = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+  (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+let pendingSeek = null;
+let playAttempt = 0;
+let slowTimer;
+function filmNotice(message = '', action = '') {
+  clearTimeout(slowTimer);
+  filmStatus.hidden = !message;
+  $('#film-message').textContent = message;
+  retry.hidden = !action;
+  retry.textContent = action;
+}
+function showWaiting() {
+  if (!cinema.open || !filmStatus.hidden || movie.error) return;
+  filmNotice(movie.readyState ? '正在缓冲…' : '正在加载影片…');
+  slowTimer = setTimeout(() => {
+    const full = document.fullscreenElement || cinema.classList.contains('wide');
+    filmNotice(full ? '加载较慢，请稍候…' : '加载较慢，可以试试上方的直达链接');
+  }, 7000);
 }
 function showError() {
-  $('#screen').hidden = true;
-  $('.film-error').hidden = false;
+  if (cinema.open) filmNotice('影片暂时无法播放', '重新加载');
+}
+async function startPlayback() {
+  const attempt = ++playAttempt;
+  filmNotice();
+  showWaiting();
+  try {
+    // Call play during the tap itself, even if metadata is still loading.
+    await movie.play();
+  } catch (err) {
+    if (!cinema.open || attempt !== playAttempt) return;
+    if (err.name === 'NotAllowedError' || err.name === 'AbortError') {
+      filmNotice('播放尚未开始', '点这里播放');
+    } else showError();
+  }
+}
+function seekTo(time) {
+  // Some players cannot seek until loadedmetadata, especially on a cold start.
+  pendingSeek = movie.readyState ? null : time;
+  if (movie.readyState && movie.currentTime !== time) movie.currentTime = time;
+  showPosition(time);
+}
+function playFilm(time = 0) {
+  if (ending.open) ending.close();
+  if (!cinema.open) cinema.showModal();
+  if (movie.error) movie.load();
+  seekTo(time);
+  startPlayback();
+  if (!movie.controls) $('#toggle-play').focus({preventScroll:true});
 }
 function exitCinema() {
   movie.pause();
@@ -135,7 +168,7 @@ function showPosition(time) {
   $('#total').textContent = clock(maximum);
 }
 function togglePlayback() {
-  if (movie.paused) movie.play().catch(e => { if (e.name !== 'AbortError') showError(); });
+  if (movie.paused) startPlayback();
   else movie.pause();
 }
 function refreshControls() {
@@ -147,16 +180,22 @@ function refreshControls() {
   else updateControl('#expand','expand','全屏');
 }
 movie.addEventListener('error', showError);
-movie.addEventListener('timeupdate', () => showPosition(movie.currentTime));
-movie.addEventListener('loadedmetadata', () => showPosition(movie.currentTime));
+movie.addEventListener('timeupdate', () => showPosition(pendingSeek ?? movie.currentTime));
+movie.addEventListener('loadedmetadata', () => seekTo(pendingSeek ?? movie.currentTime));
+movie.addEventListener('playing', () => filmNotice());
+movie.addEventListener('waiting', () => { if (!movie.paused) showWaiting(); });
+movie.addEventListener('pause', () => {
+  if (movie.paused && !movie.error) {
+    playAttempt++;
+    filmNotice();
+  }
+});
 ['play','pause','volumechange'].forEach(type => movie.addEventListener(type,refreshControls));
 document.addEventListener('fullscreenchange',refreshControls);
-$('#toggle-play').onclick = movie.onclick = togglePlayback;
+$('#toggle-play').onclick = togglePlayback;
+if (!movie.controls) movie.onclick = togglePlayback;
 $('#sound').onclick = () => { movie.muted = !movie.muted; };
-seek.oninput = () => {
-  movie.currentTime = Number(seek.value);
-  showPosition(Number(seek.value));
-};
+seek.oninput = () => seekTo(Number(seek.value));
 async function fullscreen() {
   try {
     if (document.fullscreenElement) await document.exitFullscreen();
@@ -178,10 +217,11 @@ cinema.addEventListener('cancel', event => {
 });
 $('#expand').onclick = fullscreen;
 cinema.addEventListener('keydown', event => {
-  if (event.target === seek || event.altKey || event.ctrlKey || event.metaKey) return;
+  if (movie.controls || event.target === seek || event.altKey || event.ctrlKey || event.metaKey) return;
   if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
     event.preventDefault();
-    movie.currentTime = Math.max(0,Math.min(movie.duration || 657,movie.currentTime + (event.key === 'ArrowLeft' ? -5 : 5)));
+    const time = (pendingSeek ?? movie.currentTime) + (event.key === 'ArrowLeft' ? -5 : 5);
+    seekTo(Math.max(0, Math.min(movie.duration || 657, time)));
   } else if (event.key === ' ' && event.target === cinema) {
     event.preventDefault();
     togglePlayback();
@@ -194,12 +234,17 @@ movie.addEventListener('ended', () => {
   ending.showModal();
 });
 cinema.addEventListener('close', () => {
+  if (cinema.open) return;
+  playAttempt++;
+  pendingSeek = null;
+  filmNotice();
   movie.pause();
   cinema.classList.remove('wide');
   refreshControls();
 });
 $('#start-film').onclick = () => playFilm();
-$('#retry').onclick = () => { movie.load(); playFilm(chapter); };
+retry.onclick = () => playFilm(pendingSeek ?? movie.currentTime);
+$('#direct-film').onclick = exitCinema;
 $('#leave-film').onclick = exitCinema;
 $('#skip-film').onclick = () => { exitCinema(); location.hash = 'write'; };
 $('#to-write').onclick = () => { ending.close(); location.hash = 'write'; };
