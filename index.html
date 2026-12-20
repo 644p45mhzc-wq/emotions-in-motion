@@ -343,7 +343,8 @@ dialog[open] { animation:appear .22s ease-out; }
   .actor { --unit:min(1vw,.64svh); }
   .actor-0 { --x:17%; --y:15%; --w:19; }
   .actor-1 { --x:40%; --y:8%; --w:12.8; }
-  .actor-2 { --x:33%; --y:85%; --w:15.5; }
+  /* Keep the lower ball clear of both lines of the viewing tip. */
+  .actor-2 { --x:33%; --y:min(85%, calc(100% - max(2.5svh,env(safe-area-inset-bottom)) - 50px - 9 * var(--unit))); --w:15.5; }
   .actor-3 { --x:87%; --y:18%; --w:15.2; }
   .actor-4 { --x:88%; --y:69%; --w:13.8; }
   .actor-5 { --x:67%; --y:12%; --w:14.4; }
@@ -485,7 +486,7 @@ dialog[open] { animation:appear .22s ease-out; }
   .actor-0 { --y:12%; }
   .actor-3 { --y:11%; }
   .actor-5 { --y:9%; }
-  .actor-8 { --y:84%; }
+  .actor-8 { --y:81%; }
   .doodle-0 { --y:10%; }
   #movie-title { width:min(72vw,41svh); top:11px; }
   .shortcut { margin-top:6px; }
@@ -530,7 +531,7 @@ dialog[open] { animation:appear .22s ease-out; }
   <main>
     <section id="film" class="stage" aria-labelledby="movie-title">
       <div class="cast" id="cast" role="group" aria-label="按情绪放映" aria-describedby="chapter-tip"></div>
-      <p id="chapter-tip">点击情绪小球，直接观看对应片段。</p>
+      <p id="chapter-tip">点击情绪小球，直接观看对应片段。<br>建议在浏览器中打开，观看更流畅。</p>
       <div class="main-copy">
         <h1 id="movie-title"><img src="assets/title.webp" width="2474" height="1053" fetchpriority="high" alt="情绪放映中"><span lang="en">Emotions in Motion</span></h1>
         <p class="quote">珍贵的记忆球，可以是<span class="highlight">任何颜色</span>。</p>
